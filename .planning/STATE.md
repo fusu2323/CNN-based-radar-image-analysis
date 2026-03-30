@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 3 context gathered
-last_updated: "2026-03-30T06:05:10.171Z"
+status: executing
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-03-30T06:42:01.731Z"
 last_activity: 2026-03-30
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 8
+  completed_plans: 6
   percent: 0
 ---
 
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-30)
 
 **Core value:** A trained CNN model that can classify radar images into heavy rain, hail, or normal weather categories with reasonable accuracy.
-**Current focus:** Phase 02 — model-architecture
+**Current focus:** Phase 03 — training-infrastructure
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
-Status: Phase complete — ready for verification
+Phase: 03 (training-infrastructure) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
 Last activity: 2026-03-30
 
 **Dataset note:** User specified NEXRAD Level 2/Level 3 Radar Dataset as the data source.
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P02 | 5 | 2 tasks | 2 files |
 | Phase 02-model-architecture P01 | 5 | 2 tasks | 2 files |
 | Phase 02-model-architecture P02 | 18 | 1 tasks | 2 files |
+| Phase 03 P01 | 180 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,10 @@ Recent decisions affecting current work:
 - [Phase 02]: MLP head: Linear(1280, 256) -> ReLU -> Dropout(0.3) -> Linear(256, 3)
 - [Phase 02]: Class order: ['heavy_rain', 'hail', 'normal'] matches RadarDataset
 - [Phase 02]: RadarClassifier outputs raw logits (not softmax) for CrossEntropyLoss compatibility
+- [Phase 03]: Fixed epochs (20 default) with per-epoch validation -- D-13, D-14
+- [Phase 03]: AdamW optimizer with differential LR: backbone 1e-5, head 1e-3 -- D-07, D-10, D-12
+- [Phase 03]: Unweighted CrossEntropyLoss (weights deferred to 03-02) -- D-05
+- [Phase 03]: Full checkpoint state after each epoch: epoch, model_state_dict, optimizer_state_dict, train_loss, val_loss, config -- D-16
 
 ### Pending Todos
 
@@ -93,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-30T06:05:10.167Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-training-infrastructure/03-CONTEXT.md
+Last session: 2026-03-30T06:42:01.728Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None

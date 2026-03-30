@@ -21,7 +21,7 @@
 
 ### Training
 
-- [ ] **TRAIN-01**: Implement training loop with loss tracking, validation monitoring, and checkpointing
+- [x] **TRAIN-01**: Implement training loop with loss tracking, validation monitoring, and checkpointing
 - [ ] **TRAIN-02**: Use weighted loss function to handle class imbalance (hail is naturally rare)
 - [ ] **TRAIN-03**: Implement learning rate scheduling (ReduceLROnPlateau or CosineAnnealing)
 - [ ] **TRAIN-04**: Save best model based on validation macro-F1 (not accuracy)
@@ -42,7 +42,7 @@
 
 - [x] **STRUCT-01**: Create modular project structure: data/, models/, scripts/, notebooks/
 - [x] **STRUCT-02**: Create requirements.txt with pinned dependencies
-- [ ] **STRUCT-03**: Provide train.py and evaluate.py scripts
+- [x] **STRUCT-03**: Provide train.py and evaluate.py scripts
 
 ## v2 Requirements (Deferred)
 

@@ -4,7 +4,7 @@
 
 ### Data Pipeline
 
-- [ ] **DATA-01**: Load radar image dataset from directory structure (heavy_rain/, hail/, normal/) using PyTorch DataLoader
+- [x] **DATA-01**: Load radar image dataset from directory structure (heavy_rain/, hail/, normal/) using PyTorch DataLoader
 - [ ] **DATA-02**: Implement dBZ-aware normalization (preserve radar reflectivity scale, convert to tensor format)
 - [ ] **DATA-03**: Use temporal split for train/validation/test to prevent data leakage (critical for weather data)
 
@@ -40,7 +40,7 @@
 
 ### Project Structure
 
-- [ ] **STRUCT-01**: Create modular project structure: data/, models/, scripts/, notebooks/
+- [x] **STRUCT-01**: Create modular project structure: data/, models/, scripts/, notebooks/
 - [ ] **STRUCT-02**: Create requirements.txt with pinned dependencies
 - [ ] **STRUCT-03**: Provide train.py and evaluate.py scripts
 

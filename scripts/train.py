@@ -12,6 +12,8 @@ Usage:
 import argparse
 import pathlib
 import torch
+from collections import Counter
+import numpy as np
 from torch.utils.data import DataLoader
 from torch.optim import AdamW
 from torch.nn import CrossEntropyLoss
@@ -60,8 +62,24 @@ def main():
         {"params": model.head.parameters(), "lr": args.lr},  # head: args.lr
     ], weight_decay=args.weight_decay)
 
-    # Per D-05: CrossEntropyLoss (weights added in plan 03-02, unweighted for now)
-    criterion = CrossEntropyLoss()
+    # Per D-04: Compute sqrt inverse frequency class weights
+    # class_counts keyed by label index (0=heavy_rain, 1=hail, 2=normal)
+    class_counts = Counter([label for _, label in train_dataset.samples])
+    print(f"Class counts: {dict(class_counts)}")
+
+    # Per D-04: weight_i = 1 / sqrt(n_i) for each class
+    # Per D-05: Must follow model.classes order to assign correct weights
+    class_weights = []
+    for cls in model.classes:  # ['heavy_rain', 'hail', 'normal'] - explicit order
+        count = class_counts[model.class_to_idx[cls]]
+        weight = 1.0 / np.sqrt(count)
+        class_weights.append(weight)
+
+    class_weights = torch.tensor(class_weights, dtype=torch.float32).to(device)
+    print(f"Class weights: {dict(zip(model.classes, class_weights.cpu().tolist()))}")
+
+    # Per D-05: Apply weights to CrossEntropyLoss
+    criterion = CrossEntropyLoss(weight=class_weights)
 
     best_val_loss = float("inf")
     pathlib.Path(args.checkpoint_dir).mkdir(parents=True, exist_ok=True)

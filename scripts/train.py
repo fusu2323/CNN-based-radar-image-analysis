@@ -176,7 +176,7 @@ def main():
                     "batch_size": args.batch_size,
                 }
             }
-            checkpoint_path = pathlib.Path(args.checkpoint_dir) / "best_radar_classifier.pt"
+            checkpoint_path = pathlib.Path(args.checkpoint_dir) / "best_cloud_classifier.pt"
             torch.save(checkpoint, checkpoint_path)
             print(f"  New best model! val_f1={best_f1:.4f} (saved to {checkpoint_path})")
 

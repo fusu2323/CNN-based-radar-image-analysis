@@ -1,42 +1,41 @@
-# Requirements — CNN-Based Radar Image Analysis
+# Requirements — Weather Cloud Classification
 
 ## v1 Requirements
 
 ### Data Pipeline
 
-- [x] **DATA-01**: Load radar image dataset from directory structure (heavy_rain/, hail/, normal/) using PyTorch DataLoader
-- [x] **DATA-02**: Implement dBZ-aware normalization (preserve radar reflectivity scale, convert to tensor format)
-- [x] **DATA-03**: Use temporal split for train/validation/test to prevent data leakage (critical for weather data)
+- [x] **DATA-01**: Load cloud image dataset from directory structure (rain/, cloudy/, sunny/) using PyTorch DataLoader
+- [x] **DATA-02**: Implement ImageNet normalization (mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+- [x] **DATA-03**: Use stratified train/validation/test split to maintain class proportions
 
 ### Data Augmentation
 
 - [x] **AUG-01**: Implement image augmentation pipeline using albumentations (rotation, horizontal flip, brightness)
-- [x] **AUG-02**: Ensure augmentation preserves radar image physics (no 90°+ rotations that create impossible storm configs)
 
 ### Model Architecture
 
-- [x] **MODEL-01**: Implement CNN architecture using torchvision pretrained backbone (ResNet-50 or EfficientNet-B0)
-- [x] **MODEL-02**: Replace classification head for 3-class output (heavy_rain, hail, normal)
+- [x] **MODEL-01**: Implement CNN architecture using torchvision pretrained backbone (EfficientNet-B0)
+- [x] **MODEL-02**: Replace classification head for 3-class output (rain, cloudy, sunny)
 - [x] **MODEL-03**: Support loading pretrained ImageNet weights with fine-tuning
 
 ### Training
 
 - [x] **TRAIN-01**: Implement training loop with loss tracking, validation monitoring, and checkpointing
-- [x] **TRAIN-02**: Use weighted loss function to handle class imbalance (hail is naturally rare)
-- [x] **TRAIN-03**: Implement learning rate scheduling (ReduceLROnPlateau or CosineAnnealing)
+- [x] **TRAIN-02**: Use weighted loss function to handle class imbalance
+- [x] **TRAIN-03**: Implement learning rate scheduling (ReduceLROnPlateau)
 - [x] **TRAIN-04**: Save best model based on validation macro-F1 (not accuracy)
 
 ### Evaluation
 
-- [ ] **EVAL-01**: Generate confusion matrix and per-class precision/recall/F1 scores
-- [ ] **EVAL-02**: Use macro F1 as primary metric (not accuracy — class imbalance will mislead)
-- [ ] **EVAL-03**: Generate classification report
+- [x] **EVAL-01**: Generate confusion matrix and per-class precision/recall/F1 scores
+- [x] **EVAL-02**: Use macro F1 as primary metric (not accuracy — class imbalance will mislead)
+- [x] **EVAL-03**: Generate classification report
 
 ### Visualization
 
-- [ ] **VIZ-01**: Plot training curves (loss and accuracy per epoch for train/validation)
-- [ ] **VIZ-02**: Visualize confusion matrix as heatmap
-- [ ] **VIZ-03**: Display sample predictions with radar images
+- [x] **VIZ-01**: Plot training curves (loss and accuracy per epoch for train/validation)
+- [x] **VIZ-02**: Visualize confusion matrix as heatmap
+- [x] **VIZ-03**: Display sample predictions with cloud images
 
 ### Project Structure
 
@@ -54,9 +53,9 @@
 
 | Exclusion | Reason |
 |-----------|--------|
-| Real-time radar data streaming | Course project, not production system |
+| Real-time weather data streaming | Course project, not production system |
 | Web interface or API deployment | Focus is on model development |
-| Multi-radar fusion | Adds complexity beyond course scope |
+| Multi-spectral image fusion | Adds complexity beyond course scope |
 | Distributed training | Single GPU sufficient for dataset size |
 | Production deployment | Out of scope for course assignment |
 
@@ -64,24 +63,23 @@
 
 | REQ-ID | Phase | Status |
 |--------|-------|--------|
-| DATA-01 | 1 | — |
-| DATA-02 | 1 | — |
-| DATA-03 | 1 | — |
-| AUG-01 | 1 | — |
-| AUG-02 | 1 | — |
-| MODEL-01 | 2 | — |
-| MODEL-02 | 2 | — |
-| MODEL-03 | 2 | — |
-| TRAIN-01 | 3 | — |
-| TRAIN-02 | 3 | — |
-| TRAIN-03 | 3 | — |
-| TRAIN-04 | 3 | — |
-| EVAL-01 | 4 | — |
-| EVAL-02 | 4 | — |
-| EVAL-03 | 4 | — |
-| VIZ-01 | 4 | — |
-| VIZ-02 | 4 | — |
-| VIZ-03 | 4 | — |
-| STRUCT-01 | 1 | — |
-| STRUCT-02 | 1 | — |
-| STRUCT-03 | 3 | — |
+| DATA-01 | 1 | Validated |
+| DATA-02 | 1 | Validated |
+| DATA-03 | 1 | Validated |
+| AUG-01 | 1 | Validated |
+| MODEL-01 | 2 | Validated |
+| MODEL-02 | 2 | Validated |
+| MODEL-03 | 2 | Validated |
+| TRAIN-01 | 3 | Validated |
+| TRAIN-02 | 3 | Validated |
+| TRAIN-03 | 3 | Validated |
+| TRAIN-04 | 3 | Validated |
+| EVAL-01 | 4 | Complete |
+| EVAL-02 | 4 | Complete |
+| EVAL-03 | 4 | Complete |
+| VIZ-01 | 4 | Complete |
+| VIZ-02 | 4 | Complete |
+| VIZ-03 | 4 | Complete |
+| STRUCT-01 | 1 | Validated |
+| STRUCT-02 | 1 | Validated |
+| STRUCT-03 | 3 | Validated |

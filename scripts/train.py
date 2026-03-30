@@ -17,6 +17,8 @@ import numpy as np
 from torch.utils.data import DataLoader
 from torch.optim import AdamW
 from torch.nn import CrossEntropyLoss
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+from sklearn.metrics import f1_score
 
 from models import RadarClassifier
 from src.data.dataset import RadarDataset
@@ -81,7 +83,18 @@ def main():
     # Per D-05: Apply weights to CrossEntropyLoss
     criterion = CrossEntropyLoss(weight=class_weights)
 
-    best_val_loss = float("inf")
+    # Per D-01, D-02, D-03: ReduceLROnPlateau scheduler
+    # Monitors val_f1 (not loss), mode='max' (higher is better)
+    scheduler = ReduceLROnPlateau(
+        optimizer,
+        mode='max',           # D-02: maximize val_f1
+        factor=0.5,            # D-03: halve LR on plateau
+        patience=3,            # D-03: wait 3 epochs before reducing
+        min_lr=1e-6,           # D-03: minimum learning rate
+        verbose=True
+    )
+
+    best_f1 = 0.0
     pathlib.Path(args.checkpoint_dir).mkdir(parents=True, exist_ok=True)
 
     for epoch in range(args.epochs):
@@ -101,34 +114,49 @@ def main():
         # ---- VALIDATE ----
         model.eval()
         val_loss = 0.0
+        val_preds = []
+        val_labels_list = []
         with torch.no_grad():
             for images, labels in val_loader:
                 images, labels = images.to(device), labels.to(device)
                 logits = model(images)
                 loss = criterion(logits, labels)
                 val_loss += loss.item() * images.size(0)
+                preds = torch.argmax(logits, dim=1)
+                val_preds.extend(preds.cpu().numpy())
+                val_labels_list.extend(labels.cpu().numpy())
         val_loss /= len(val_loader.dataset)
 
-        print(f"Epoch {epoch}: train_loss={train_loss:.4f}, val_loss={val_loss:.4f}")
+        # Per D-02: val_f1 is macro F1 score, used for scheduler and model selection
+        val_f1 = f1_score(val_labels_list, val_preds, average='macro')
 
-        # Per D-16: Save checkpoint after each epoch
-        checkpoint = {
-            "epoch": epoch,
-            "model_state_dict": model.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
-            "train_loss": train_loss,
-            "val_loss": val_loss,
-            "config": {
-                "classes": model.classes,
-                "backbone_lr": 1e-5,
-                "head_lr": args.lr,
-                "weight_decay": args.weight_decay,
-                "batch_size": args.batch_size,
+        # Per D-01: Step scheduler with val_f1 (not val_loss)
+        scheduler.step(val_f1)
+
+        print(f"Epoch {epoch}: train_loss={train_loss:.4f}, val_loss={val_loss:.4f}, val_f1={val_f1:.4f}")
+
+        # Per D-15: Best model checkpoint based on highest val_f1 (not accuracy)
+        if val_f1 > best_f1:
+            best_f1 = val_f1
+            checkpoint = {
+                "epoch": epoch,
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "scheduler_state_dict": scheduler.state_dict(),  # D-16: full state
+                "best_f1": best_f1,  # D-15: track best macro-F1
+                "train_loss": train_loss,
+                "val_loss": val_loss,
+                "config": {
+                    "classes": model.classes,
+                    "backbone_lr": 1e-5,
+                    "head_lr": args.lr,
+                    "weight_decay": args.weight_decay,
+                    "batch_size": args.batch_size,
+                }
             }
-        }
-        checkpoint_path = pathlib.Path(args.checkpoint_dir) / f"checkpoint_epoch_{epoch:03d}.pt"
-        torch.save(checkpoint, checkpoint_path)
-        print(f"  Saved checkpoint: {checkpoint_path}")
+            checkpoint_path = pathlib.Path(args.checkpoint_dir) / "best_radar_classifier.pt"
+            torch.save(checkpoint, checkpoint_path)
+            print(f"  New best model! val_f1={best_f1:.4f} (saved to {checkpoint_path})")
 
     print("Training complete!")
 

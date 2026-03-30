@@ -87,6 +87,11 @@ CNN-based-radar-image-analysis/
 | PyTorch over TensorFlow | Better debugging, more common in academia | — Pending |
 | Image classification task | Binary/multiclass classification is the core ML task | — Pending |
 | Coarse phase structure | Course project, limited phases needed | — Pending |
+| EfficientNet-B0 backbone | Better accuracy/compute tradeoff vs ResNet-50 | Validated in Phase 2 |
+| 1-channel first conv adaptation | Average 3-channel ImageNet weights for 1-channel radar | Validated in Phase 2 |
+| Full fine-tuning (all layers trainable) | Radar is fundamentally different from ImageNet | Validated in Phase 2 |
+| MLP head: Linear(1280,256)->ReLU->Dropout(0.3)->Linear(256,3) | Expressive head with dropout regularization | Validated in Phase 2 |
+| dBZ [0,1] normalization only | ImageNet normalization would destroy dBZ physical meaning | Validated in Phase 2 |
 
 ## Evolution
 

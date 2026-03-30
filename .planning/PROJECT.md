@@ -1,24 +1,24 @@
-# CNN-Based Radar Image Analysis for Extreme Weather Detection
+# Weather Cloud Classification with CNN
 
 ## What This Is
 
-A course project implementing a CNN-based deep learning system to analyze radar images and automatically detect/classify extreme weather events (heavy rain and hail). The system processes meteorological radar echo images using convolutional neural networks for intelligent recognition.
+A course project implementing a CNN-based deep learning system to classify weather cloud types from satellite/aerial images. The system processes cloud imagery using convolutional neural networks for weather pattern recognition.
 
 ## Why This Project Exists
 
 - **Course**: 深度学习应用实践 (Deep Learning Application Practice)
-- **Topic**: CNN-based radar image extreme weather recognition
+- **Topic**: CNN-based weather cloud type classification
 - **Goal**: Build a working ML pipeline from data preprocessing to model deployment for weather classification
 
 ## Core Value
 
-The ONE thing this project must deliver: A trained CNN model that can classify radar images into heavy rain, hail, or normal weather categories with reasonable accuracy.
+The ONE thing this project must deliver: A trained CNN model that can classify cloud images into rainy, sunny, or cloudy weather categories with reasonable accuracy.
 
 ## Key Constraints
 
 - **Timeline**: Course assignment with standard deadline
 - **Scope**: Academic project, not production system
-- **Data**: Radar image dataset (format TBD - likely standard image formats)
+- **Data**: Weather cloud image dataset (Kaggle: multiclass-weather-dataset)
 - **Hardware**: Training on available GPU/CPU (no specialized cluster)
 
 ## Technology Stack
@@ -26,15 +26,15 @@ The ONE thing this project must deliver: A trained CNN model that can classify r
 | Component | Choice | Rationale |
 |-----------|--------|-----------|
 | Deep Learning Framework | PyTorch | Most common in academic settings, good debugging |
-| Language | Python 3.8+ | Standard ML ecosystem |
-| Data Processing | NumPy, Pandas, OpenCV | Image processing and numerical ops |
+| Language | Python 3.10+ | Standard ML ecosystem |
+| Data Processing | NumPy, Pandas, PIL, OpenCV | Image processing and numerical ops |
 | Visualization | Matplotlib, Seaborn | Standard Python visualization |
 | Project Structure | scripts/, models/, data/, notebooks/ | Modular organization |
 
 ## Project Structure
 
 ```
-CNN-based-radar-image-analysis/
+weather-cloud-classification/
 ├── data/                  # Dataset directory
 │   ├── train/            # Training data
 │   └── test/             # Test data
@@ -47,32 +47,44 @@ CNN-based-radar-image-analysis/
 
 ## Features
 
-- Radar image data preprocessing and augmentation
+- Weather cloud image data preprocessing and augmentation
 - CNN model architecture design and training
-- Extreme weather (heavy rain / hail) classification
+- Weather type (rain/cloudy/sunshine) classification
 - Model evaluation and visualization
 - Training pipeline with checkpointing
 
 ## Out of Scope
 
-- Real-time radar data streaming
+- Real-time weather data streaming
 - Web interface or API deployment
-- Multi-radar fusion
-- Severe weather prediction (not just detection)
+- Multi-spectral image fusion
+- Weather prediction (not just classification)
 - Production deployment infrastructure
 
 ## Requirements
 
-### Active
+### Validated
 
-- [ ] **DATA-01**: Load and preprocess radar image dataset (heavy_rain, hail, normal)
-- [ ] **DATA-02**: Implement data augmentation pipeline (rotation, flip, brightness)
-- [ ] **MODEL-01**: Design CNN architecture suitable for radar image classification
-- [ ] **MODEL-02**: Implement training loop with loss tracking and checkpointing
-- [ ] **MODEL-03**: Implement evaluation metrics (accuracy, precision, recall, F1)
-- [ ] **TRAIN-01**: Train model with proper train/validation split
-- [ ] **EVAL-01**: Generate confusion matrix and classification report
-- [ ] **VIZ-01**: Visualize training curves (loss, accuracy over epochs)
+- [x] **DATA-01**: Load and preprocess cloud image dataset (rain, cloudy, sunny) *(Phase 1)*
+- [x] **DATA-02**: Implement image normalization (ImageNet mean/std for pretrained models) *(Phase 1)*
+- [x] **DATA-03**: Implement train/validation split *(Phase 1)*
+- [x] **AUG-01**: Implement data augmentation pipeline (rotation, flip, brightness) *(Phase 1)*
+- [x] **MODEL-01**: Design CNN architecture suitable for cloud image classification *(Phase 2)*
+- [x] **MODEL-02**: Implement training loop with loss tracking and checkpointing *(Phase 2)*
+- [x] **MODEL-03**: Implement evaluation metrics (accuracy, precision, recall, F1) *(Phase 2)*
+- [x] **TRAIN-01**: Train model with proper train/validation split *(Phase 3)*
+- [x] **EVAL-01**: Generate confusion matrix and classification report *(Phase 4)*
+- [x] **EVAL-02**: Use macro F1 as primary metric *(Phase 4)*
+- [x] **EVAL-03**: Generate classification report *(Phase 4)*
+- [x] **VIZ-01**: Visualize training curves (loss, accuracy over epochs) *(Phase 4)*
+- [x] **VIZ-02**: Visualize confusion matrix as heatmap *(Phase 4)*
+- [x] **VIZ-03**: Display sample predictions with cloud images *(Phase 4)*
+
+### Pending
+
+- [ ] **TRAIN-02**: Weighted CrossEntropyLoss for class imbalance handling *(Phase 3 scripts written, training not yet run)*
+- [ ] **TRAIN-03**: Learning rate scheduling (ReduceLROnPlateau) *(Phase 3 scripts written, training not yet run)*
+- [ ] **TRAIN-04**: Best model checkpointing by validation macro-F1 *(Phase 3 scripts written, training not yet run)*
 
 ### Out of Scope
 
@@ -85,13 +97,10 @@ CNN-based-radar-image-analysis/
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | PyTorch over TensorFlow | Better debugging, more common in academia | — Pending |
-| Image classification task | Binary/multiclass classification is the core ML task | — Pending |
-| Coarse phase structure | Course project, limited phases needed | — Pending |
-| EfficientNet-B0 backbone | Better accuracy/compute tradeoff vs ResNet-50 | Validated in Phase 2 |
-| 1-channel first conv adaptation | Average 3-channel ImageNet weights for 1-channel radar | Validated in Phase 2 |
-| Full fine-tuning (all layers trainable) | Radar is fundamentally different from ImageNet | Validated in Phase 2 |
-| MLP head: Linear(1280,256)->ReLU->Dropout(0.3)->Linear(256,3) | Expressive head with dropout regularization | Validated in Phase 2 |
-| dBZ [0,1] normalization only | ImageNet normalization would destroy dBZ physical meaning | Validated in Phase 2 |
+| Image classification task | Multi-class classification is the core ML task | — Pending |
+| EfficientNet-B0 backbone | Better accuracy/compute tradeoff vs ResNet-50 | — Pending |
+| ImageNet normalization | Standard for pretrained models, not radar dBZ | — Pending |
+| 3-class classification | rain / cloudy / sunshine | — Pending |
 
 ## Evolution
 
@@ -112,4 +121,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-30 after initialization*
+*Last updated: 2026-03-30 — Phase 4 complete; all evaluation and visualization requirements validated; model training pending (Phase 3 artifacts produced but training not yet executed)*

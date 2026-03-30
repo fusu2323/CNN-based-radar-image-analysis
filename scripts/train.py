@@ -19,6 +19,7 @@ from torch.optim import AdamW
 from torch.nn import CrossEntropyLoss
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 from sklearn.metrics import f1_score
+import csv
 
 from models import RadarClassifier
 from src.data.dataset import RadarDataset
@@ -97,10 +98,20 @@ def main():
     best_f1 = 0.0
     pathlib.Path(args.checkpoint_dir).mkdir(parents=True, exist_ok=True)
 
+    # Per D-05: Ensure results/ directory exists for training logs
+    pathlib.Path("results").mkdir(parents=True, exist_ok=True)
+    csv_path = pathlib.Path("results") / "training_log.csv"
+    # Per VIZ-01 (superseding D-06): CSV header includes train_acc and val_acc
+    if not csv_path.exists():
+        with open(csv_path, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["epoch", "train_loss", "train_acc", "val_loss", "val_acc", "val_f1"])
+
     for epoch in range(args.epochs):
         # ---- TRAIN ----
         model.train()
         train_loss = 0.0
+        train_correct = 0
         for images, labels in train_loader:
             images, labels = images.to(device), labels.to(device)
             optimizer.zero_grad()
@@ -109,11 +120,15 @@ def main():
             loss.backward()
             optimizer.step()
             train_loss += loss.item() * images.size(0)
+            preds = torch.argmax(logits, dim=1)
+            train_correct += (preds == labels).sum().item()
         train_loss /= len(train_loader.dataset)
+        train_acc = train_correct / len(train_loader.dataset)
 
         # ---- VALIDATE ----
         model.eval()
         val_loss = 0.0
+        val_correct = 0
         val_preds = []
         val_labels_list = []
         with torch.no_grad():
@@ -123,9 +138,11 @@ def main():
                 loss = criterion(logits, labels)
                 val_loss += loss.item() * images.size(0)
                 preds = torch.argmax(logits, dim=1)
+                val_correct += (preds == labels).sum().item()
                 val_preds.extend(preds.cpu().numpy())
                 val_labels_list.extend(labels.cpu().numpy())
         val_loss /= len(val_loader.dataset)
+        val_acc = val_correct / len(val_loader.dataset)
 
         # Per D-02: val_f1 is macro F1 score, used for scheduler and model selection
         val_f1 = f1_score(val_labels_list, val_preds, average='macro')
@@ -133,7 +150,12 @@ def main():
         # Per D-01: Step scheduler with val_f1 (not val_loss)
         scheduler.step(val_f1)
 
-        print(f"Epoch {epoch}: train_loss={train_loss:.4f}, val_loss={val_loss:.4f}, val_f1={val_f1:.4f}")
+        print(f"Epoch {epoch}: train_loss={train_loss:.4f}, train_acc={train_acc:.4f}, val_loss={val_loss:.4f}, val_acc={val_acc:.4f}, val_f1={val_f1:.4f}")
+
+        # Per D-05/VIZ-01: Append epoch metrics to training_log.csv (train_acc, val_acc added per VIZ-01 requirement)
+        with open(csv_path, "a", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow([epoch, f"{train_loss:.6f}", f"{train_acc:.6f}", f"{val_loss:.6f}", f"{val_acc:.6f}", f"{val_f1:.6f}"])
 
         # Per D-15: Best model checkpoint based on highest val_f1 (not accuracy)
         if val_f1 > best_f1:

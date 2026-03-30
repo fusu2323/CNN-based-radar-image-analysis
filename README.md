@@ -53,11 +53,15 @@ weather-cloud-classification/
 pip install torch torchvision albumentations scikit-learn seaborn matplotlib pandas pillow
 ```
 
-### 数据集
+### 数据准备
 
-使用 Kaggle [multiclass-weather-dataset](https://www.kaggle.com/datasets/pratik2901/multiclass-weather-dataset)。
+一键下载并整理数据集（会自动划分 train/val/test）：
 
-下载后将图片按 `data/{train,val,test}/{Cloudy,Rain,Shine,Sunrise}/` 目录结构放置。
+```bash
+bash setup.sh
+```
+
+或手动下载 Kaggle [multiclass-weather-dataset](https://www.kaggle.com/datasets/pratik2901/multiclass-weather-dataset)，按 `data/{train,val,test}/{Cloudy,Rain,Shine,Sunrise}/` 结构放置。
 
 ### 训练模型（20个 epoch，GPU 推荐）
 
@@ -66,6 +70,8 @@ PYTHONPATH=. python scripts/train.py --data-dir data --epochs 20 --batch-size 32
 ```
 
 ### 评估模型
+
+> `models/best_cloud_classifier.pt` 已包含在仓库中（52MB），可直接评估，无需重新训练。
 
 ```bash
 PYTHONPATH=. python scripts/evaluate.py --checkpoint models/best_cloud_classifier.pt --data-dir data

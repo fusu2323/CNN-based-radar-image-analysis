@@ -5,8 +5,8 @@
 ### Data Pipeline
 
 - [x] **DATA-01**: Load radar image dataset from directory structure (heavy_rain/, hail/, normal/) using PyTorch DataLoader
-- [ ] **DATA-02**: Implement dBZ-aware normalization (preserve radar reflectivity scale, convert to tensor format)
-- [ ] **DATA-03**: Use temporal split for train/validation/test to prevent data leakage (critical for weather data)
+- [x] **DATA-02**: Implement dBZ-aware normalization (preserve radar reflectivity scale, convert to tensor format)
+- [x] **DATA-03**: Use temporal split for train/validation/test to prevent data leakage (critical for weather data)
 
 ### Data Augmentation
 

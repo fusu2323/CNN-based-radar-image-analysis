@@ -6,7 +6,7 @@ Journey from raw radar images to a trained, evaluated CNN classifier. The projec
 
 ## Phases
 
-- [ ] **Phase 1: Data Pipeline Foundation** - Load, normalize, split radar data; establish project structure
+- [x] **Phase 1: Data Pipeline Foundation** - Load, normalize, split radar data; establish project structure (completed 2026-03-30)
 - [ ] **Phase 2: Model Architecture** - Build CNN with pretrained backbone and 3-class classification head
 - [ ] **Phase 3: Training Infrastructure** - Training loop, weighted loss, LR scheduling, best-model checkpointing
 - [ ] **Phase 4: Evaluation & Visualization** - Per-class metrics, confusion matrix, training curves, sample predictions
@@ -28,7 +28,7 @@ Journey from raw radar images to a trained, evaluated CNN classifier. The projec
 
 Plans:
 - [x] 01-01: Data loading and directory structure setup (DATA-01, STRUCT-01)
-- [ ] 01-02: dBZ-aware normalization and temporal split (DATA-02, DATA-03)
+- [x] 01-02: dBZ-aware normalization and temporal split (DATA-02, DATA-03)
 - [x] 01-03: Physics-preserving augmentation pipeline (AUG-01, AUG-02, STRUCT-02)
 
 ### Phase 2: Model Architecture
@@ -86,7 +86,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Data Pipeline | 3/3 | Complete|  |
+| 1. Data Pipeline | 3/3 | Complete   | 2026-03-30 |
 | 2. Model Architecture | 0/2 | Not started | - |
 | 3. Training Infrastructure | 0/3 | Not started | - |
 | 4. Evaluation | 0/3 | Not started | - |

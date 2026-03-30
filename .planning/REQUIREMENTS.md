@@ -10,8 +10,8 @@
 
 ### Data Augmentation
 
-- [ ] **AUG-01**: Implement image augmentation pipeline using albumentations (rotation, horizontal flip, brightness)
-- [ ] **AUG-02**: Ensure augmentation preserves radar image physics (no 90°+ rotations that create impossible storm configs)
+- [x] **AUG-01**: Implement image augmentation pipeline using albumentations (rotation, horizontal flip, brightness)
+- [x] **AUG-02**: Ensure augmentation preserves radar image physics (no 90°+ rotations that create impossible storm configs)
 
 ### Model Architecture
 
@@ -41,7 +41,7 @@
 ### Project Structure
 
 - [x] **STRUCT-01**: Create modular project structure: data/, models/, scripts/, notebooks/
-- [ ] **STRUCT-02**: Create requirements.txt with pinned dependencies
+- [x] **STRUCT-02**: Create requirements.txt with pinned dependencies
 - [ ] **STRUCT-03**: Provide train.py and evaluate.py scripts
 
 ## v2 Requirements (Deferred)

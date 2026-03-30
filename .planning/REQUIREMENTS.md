@@ -16,7 +16,7 @@
 ### Model Architecture
 
 - [x] **MODEL-01**: Implement CNN architecture using torchvision pretrained backbone (ResNet-50 or EfficientNet-B0)
-- [ ] **MODEL-02**: Replace classification head for 3-class output (heavy_rain, hail, normal)
+- [x] **MODEL-02**: Replace classification head for 3-class output (heavy_rain, hail, normal)
 - [x] **MODEL-03**: Support loading pretrained ImageNet weights with fine-tuning
 
 ### Training

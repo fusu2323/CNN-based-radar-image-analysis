@@ -7,7 +7,7 @@ Journey from raw radar images to a trained, evaluated CNN classifier. The projec
 ## Phases
 
 - [x] **Phase 1: Data Pipeline Foundation** - Load, normalize, split radar data; establish project structure (completed 2026-03-30)
-- [ ] **Phase 2: Model Architecture** - Build CNN with pretrained backbone and 3-class classification head
+- [x] **Phase 2: Model Architecture** - Build CNN with pretrained backbone and 3-class classification head (completed 2026-03-30)
 - [ ] **Phase 3: Training Infrastructure** - Training loop, weighted loss, LR scheduling, best-model checkpointing
 - [ ] **Phase 4: Evaluation & Visualization** - Per-class metrics, confusion matrix, training curves, sample predictions
 
@@ -43,7 +43,7 @@ Plans:
 
 Plans:
 - [x] 02-01: CNN backbone with pretrained weights (MODEL-01, MODEL-03)
-- [ ] 02-02: 3-class classification head (MODEL-02)
+- [x] 02-02: 3-class classification head (MODEL-02)
 
 ### Phase 3: Training Infrastructure
 **Goal**: Users can train the model with class-imbalance handling and save the best model by validation macro-F1
@@ -87,6 +87,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Data Pipeline | 3/3 | Complete   | 2026-03-30 |
-| 2. Model Architecture | 1/2 | In Progress|  |
+| 2. Model Architecture | 2/2 | Complete   | 2026-03-30 |
 | 3. Training Infrastructure | 0/3 | Not started | - |
 | 4. Evaluation | 0/3 | Not started | - |

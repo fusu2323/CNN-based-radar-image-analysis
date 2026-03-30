@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 02-01 plan
-last_updated: "2026-03-30T05:46:08.824Z"
+status: verifying
+stopped_at: Completed 02-02 plan
+last_updated: "2026-03-30T05:49:40.444Z"
 last_activity: 2026-03-30
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-03-30)
 
 Phase: 02 (model-architecture) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-03-30
 
 **Dataset note:** User specified NEXRAD Level 2/Level 3 Radar Dataset as the data source.
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-data-pipeline-foundation P03 | 3 | 3 tasks | 3 files |
 | Phase 01 P02 | 5 | 2 tasks | 2 files |
 | Phase 02-model-architecture P01 | 5 | 2 tasks | 2 files |
+| Phase 02-model-architecture P02 | 18 | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,9 @@ Recent decisions affecting current work:
 - [Phase 02]: dBZ [0,1] normalization only — no ImageNet mean/std applied
 - [Phase 02]: Dataset: NEXRAD Level 2/Level 3 Radar Dataset (user-specified)
 - [Phase 02]: EfficientNet-B0 backbone with 1-channel input adaptation via weight averaging
+- [Phase 02]: MLP head: Linear(1280, 256) -> ReLU -> Dropout(0.3) -> Linear(256, 3)
+- [Phase 02]: Class order: ['heavy_rain', 'hail', 'normal'] matches RadarDataset
+- [Phase 02]: RadarClassifier outputs raw logits (not softmax) for CrossEntropyLoss compatibility
 
 ### Pending Todos
 
@@ -89,6 +93,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-30T05:46:08.820Z
-Stopped at: Completed 02-01 plan
+Last session: 2026-03-30T05:49:40.441Z
+Stopped at: Completed 02-02 plan
 Resume file: None

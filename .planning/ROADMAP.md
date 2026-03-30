@@ -59,7 +59,7 @@ Plans:
 
 Plans:
 - [x] 03-01: Training loop with checkpointing (TRAIN-01, STRUCT-03)
-- [ ] 03-02: Weighted loss and class imbalance handling (TRAIN-02)
+- [x] 03-02: Weighted loss and class imbalance handling (TRAIN-02)
 - [ ] 03-03: Learning rate scheduling and best-model selection (TRAIN-03, TRAIN-04)
 
 ### Phase 4: Evaluation & Visualization

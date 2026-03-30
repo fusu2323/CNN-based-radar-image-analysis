@@ -22,7 +22,7 @@
 ### Training
 
 - [x] **TRAIN-01**: Implement training loop with loss tracking, validation monitoring, and checkpointing
-- [ ] **TRAIN-02**: Use weighted loss function to handle class imbalance (hail is naturally rare)
+- [x] **TRAIN-02**: Use weighted loss function to handle class imbalance (hail is naturally rare)
 - [ ] **TRAIN-03**: Implement learning rate scheduling (ReduceLROnPlateau or CosineAnnealing)
 - [ ] **TRAIN-04**: Save best model based on validation macro-F1 (not accuracy)
 

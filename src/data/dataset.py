@@ -1,8 +1,8 @@
 """
-RadarDataset: PyTorch Dataset for radar image classification.
+CloudDataset: PyTorch Dataset for cloud weather image classification.
 
-Loads radar images from directory structure data/{split}/{class_name}/*.png|jpg
-with dBZ-aware normalization (clip -30 to 80 dBZ, scale to [0,1]).
+Loads cloud images from directory structure data/{split}/{class_name}/*.png|jpg
+with ImageNet normalization (standard for pretrained CNN models).
 """
 
 from pathlib import Path
@@ -13,17 +13,19 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset
 
+# ImageNet normalization constants
+IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD = [0.229, 0.224, 0.225]
 
-class RadarDataset(Dataset):
+
+class CloudDataset(Dataset):
     """
-    Radar image dataset with dBZ-aware normalization.
+    Cloud weather image dataset with ImageNet normalization.
 
     Args:
         root_dir: Path to data directory (e.g., 'data/train')
-        classes: Ordered list of class names (default: ['heavy_rain', 'hail', 'normal'])
-        transform: Albumentations transform pipeline (default: None for Phase 1)
-        dbz_min: Minimum dBZ value to clip (default: -30.0)
-        dbz_max: Maximum dBZ value to clip (default: 80.0)
+        classes: Ordered list of class names (default: 4 weather classes)
+        transform: Albumentations transform pipeline (default: None)
     """
 
     def __init__(
@@ -31,15 +33,11 @@ class RadarDataset(Dataset):
         root_dir: str,
         classes: Optional[List[str]] = None,
         transform=None,
-        dbz_min: float = -30.0,
-        dbz_max: float = 80.0,
     ):
         self.root_dir = root_dir
-        self.classes = classes or ["heavy_rain", "hail", "normal"]
+        self.classes = classes or ["Cloudy", "Rain", "Shine", "Sunrise"]
         self.class_to_idx = {c: i for i, c in enumerate(self.classes)}
         self.transform = transform
-        self.dbz_min = dbz_min
-        self.dbz_max = dbz_max
 
         # Scan directory structure to build file list
         self.samples: List[Tuple[str, int]] = []
@@ -50,6 +48,12 @@ class RadarDataset(Dataset):
                     self.samples.append((str(img_path), self.class_to_idx[class_name]))
                 for img_path in class_dir.glob("*.jpg"):
                     self.samples.append((str(img_path), self.class_to_idx[class_name]))
+                for img_path in class_dir.glob("*.jpeg"):
+                    self.samples.append((str(img_path), self.class_to_idx[class_name]))
+                for img_path in class_dir.glob("*.JPEG"):
+                    self.samples.append((str(img_path), self.class_to_idx[class_name]))
+                for img_path in class_dir.glob("*.JPG"):
+                    self.samples.append((str(img_path), self.class_to_idx[class_name]))
 
     def __len__(self) -> int:
         return len(self.samples)
@@ -57,23 +61,25 @@ class RadarDataset(Dataset):
     def __getitem__(self, idx: int) -> Tuple[torch.Tensor, int]:
         img_path, label = self.samples[idx]
 
-        # Load image — radar images are single-channel dBZ values
-        image = np.array(Image.open(img_path))
+        # Load RGB image
+        image = np.array(Image.open(img_path).convert("RGB"))
 
-        # Ensure single-channel: take first channel if RGB
-        if len(image.shape) == 3:
-            image = image[:, :, 0]
-
-        # dBZ normalization: clip to [dbz_min, dbz_max] and scale to [0, 1]
-        image = np.clip(image, self.dbz_min, self.dbz_max)
-        image = ((image - self.dbz_min) / (self.dbz_max - self.dbz_min)).astype(np.float32)
-
-        # Apply augmentation transforms if provided (albumentations expects dict with 'image' key)
+        # Apply augmentation transforms if provided
         if self.transform is not None:
             augmented = self.transform(image=image)
-            image = augmented["image"]
+            # ToTensorV2() gives uint8 tensor [0, 255], need to convert and normalize
+            image = augmented["image"].clone().float().div_(255.0)  # CHW, [0, 1]
+            # Apply ImageNet normalization
+            for t, m, s in zip(image, IMAGENET_MEAN, IMAGENET_STD):
+                t.sub_(m).div_(s)
         else:
-            # No transform: convert to PyTorch tensor directly
-            image = torch.from_numpy(image).unsqueeze(0)  # Add channel dimension
+            # No transform: convert to tensor and normalize
+            image = torch.from_numpy(image).permute(2, 0, 1).float().div_(255.0)  # HWC -> CHW, [0, 1]
+            for t, m, s in zip(image, IMAGENET_MEAN, IMAGENET_STD):
+                t.sub_(m).div_(s)
 
         return image, label
+
+
+# Keep RadarDataset as alias for backwards compatibility
+RadarDataset = CloudDataset

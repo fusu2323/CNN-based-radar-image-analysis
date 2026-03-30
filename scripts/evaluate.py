@@ -1,10 +1,9 @@
 """
-evaluate.py: Evaluate RadarClassifier on test set.
+evaluate.py: Evaluate CloudClassifier on test set.
 
 Loads a model checkpoint and runs full evaluation on the test set,
 computing loss, accuracy, and per-class metrics.
-Per D-01 to D-04: Generates a seaborn confusion matrix heatmap.
-Per D-10 to D-13 and D-30 to D-34: Generates a 3x3 sample predictions grid.
+Generates a seaborn confusion matrix heatmap and sample predictions grid.
 
 Usage:
     python scripts/evaluate.py --checkpoint models/best_cloud_classifier.pt --data-dir data
@@ -76,9 +75,8 @@ def main():
 
     test_loss /= len(test_loader.dataset)
 
-    # Per-class names matching model.classes order
-    # Per D-03: ['cloudy', 'rain', 'sunrise'] (alphabetical, per Phase 1 & 2 decisions)
-    class_names = ["cloudy", "rain", "sunrise"]
+    # Per-class names matching model.classes order: Cloudy, Rain, Shine, Sunrise
+    class_names = ["Cloudy", "Rain", "Shine", "Sunrise"]
 
     # Metrics
     print(f"\nTest Loss: {test_loss:.4f}")
@@ -110,8 +108,8 @@ def main():
     plt.close(fig)
     print("\nSaved results/confusion_matrix.png")
 
-    # ---- Per D-10 to D-13 and D-30 to D-34: Sample Predictions (3x3 grid) ----
-    fig, axes = plt.subplots(3, 3, figsize=(9, 9))
+    # ---- Sample Predictions (4x3 grid: 4 classes, 3 samples each, one column per class) ----
+    fig, axes = plt.subplots(3, 4, figsize=(16, 12))
     fig.suptitle("Sample Predictions — Cloud Weather Classification", fontsize=14)
 
     num_samples_per_class = 3
@@ -128,16 +126,16 @@ def main():
             img_path, true_label = test_dataset.samples[idx]
 
             # Load raw image for display (before transforms) — RGB cloud photos
-            raw_img = np.array(Image.open(img_path))
+            raw_img = np.array(Image.open(img_path).convert("RGB"))
 
-            # Preprocess for model inference (convert to float, normalize)
-            img_tensor = (
-                get_test_transforms(img_size=224)(
-                    image=raw_img.astype(np.float32)
-                )["image"]
-                .unsqueeze(0)
-                .to(device)
-            )
+            # Preprocess for model inference: resize, convert to tensor, ImageNet normalize
+            from src.data.dataset import IMAGENET_MEAN, IMAGENET_STD
+            transform = get_test_transforms(img_size=224)
+            img_tensor = transform(image=raw_img)["image"].clone().float().div_(255.0)  # CHW, [0,1]
+            # ImageNet normalization
+            for t, m, s in zip(img_tensor, IMAGENET_MEAN, IMAGENET_STD):
+                t.sub_(m).div_(s)
+            img_tensor = img_tensor.unsqueeze(0).to(device)  # add batch dim
 
             # Inference — per D-33: use predict_proba() for confidence scores
             with torch.no_grad():

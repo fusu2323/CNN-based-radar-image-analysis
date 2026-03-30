@@ -7,13 +7,33 @@ files_modified:
   - scripts/evaluate.py
   - scripts/plot_training_curves.py
 autonomous: false
+phase: "04"
+plan: "01"
+type: "standard"
+must_haves:
+  truths:
+    - "python scripts/train.py appends epoch,train_loss,train_acc,val_loss,val_acc,val_f1 to results/training_log.csv"
+    - "python scripts/evaluate.py produces a seaborn confusion matrix heatmap with raw counts at 150 DPI"
+    - "python scripts/evaluate.py produces a 3x3 sample predictions grid with predicted label, true label, and confidence"
+    - "python scripts/plot_training_curves.py generates training_curves.png from training_log.csv"
+    - "results/ directory is created automatically if not present"
+  artifacts:
+    - results/training_log.csv
+    - results/confusion_matrix.png
+    - results/sample_predictions.png
+    - results/training_curves.png
+  key_links:
+    - scripts/train.py
+    - scripts/evaluate.py
+    - scripts/plot_training_curves.py
+    - models/best_cloud_classifier.pt
 ---
 
 # Phase 04: Evaluation & Visualization — Execution Plan
 
 ## Overview
 
-Phase 04 produces evaluation metrics and visualizations from the trained Phase 3 checkpoint (`models/best_radar_classifier.pt`). The existing `evaluate.py` already computes classification metrics; Phase 04 extends it with seaborn heatmap and sample predictions, adds CSV logging to `train.py` for training curve analysis, and creates a new `plot_training_curves.py` script.
+Phase 04 produces evaluation metrics and visualizations from the trained Phase 3 checkpoint (`models/best_cloud_classifier.pt`). The existing `evaluate.py` already computes classification metrics; Phase 04 extends it with seaborn heatmap and sample predictions, adds CSV logging to `train.py` for training curve analysis, and creates a new `plot_training_curves.py` script.
 
 ## Requirements Coverage
 
@@ -25,16 +45,6 @@ Phase 04 produces evaluation metrics and visualizations from the trained Phase 3
 | VIZ-01 | Plot training curves (loss and accuracy per epoch for train/validation) | 04-01, 04-03 |
 | VIZ-02 | Visualize confusion matrix as heatmap | 04-02 |
 | VIZ-03 | Display sample predictions with radar images | 04-02 |
-
-## must_haves
-
-1. `python scripts/train.py` appends `epoch,train_loss,train_acc,val_loss,val_acc,val_f1` to `results/training_log.csv`
-2. `python scripts/evaluate.py --checkpoint models/best_radar_classifier.pt` produces `results/confusion_matrix.png` (seaborn heatmap, raw counts, 150 DPI)
-3. `python scripts/evaluate.py --checkpoint models/best_radar_classifier.pt` produces `results/sample_predictions.png` (3x3 grid, 3 samples per class, with predicted label, true label, confidence)
-4. `python scripts/plot_training_curves.py` produces `results/training_curves.png` from `results/training_log.csv`
-5. `results/` directory created automatically if not present
-
----
 
 ## Task 04-01: Add CSV training log to train.py
 
@@ -103,13 +113,12 @@ In `scripts/train.py`, add the following changes:
 - [ ] `grep -n "sample_predictions.png" scripts/evaluate.py` returns at least one match
 - [ ] `grep -n "results" scripts/evaluate.py` returns at least one match (results/ auto-creation)
 - [ ] `grep -n "PIL" scripts/evaluate.py` returns at least one match (Image.open for sample predictions)
-- [ ] `grep -n "interpolation.*nearest" scripts/evaluate.py` returns at least one match (radar image anti-aliasing)
-- [ ] `grep -n "cmap.*gray" scripts/evaluate.py` returns at least one match (single-channel radar display)
+- [ ] `grep -n "random.sample" scripts/evaluate.py` returns at least one match (random sample selection)
 - [ ] After running evaluate.py, `results/confusion_matrix.png` exists (file not empty)
 - [ ] After running evaluate.py, `results/sample_predictions.png` exists (file not empty)
-- [ ] Confusion matrix heatmap uses class labels `['heavy_rain', 'hail', 'normal']` on both axes
+- [ ] Confusion matrix heatmap uses class labels `['cloudy', 'rain', 'sunrise']` on both axes
 - [ ] Sample predictions grid is 3x3 (3 samples per class, one column per class)
-- [ ] Each sample subplot shows: radar image, predicted label, true label, confidence score
+- [ ] Each sample subplot shows: cloud image, predicted label, true label, confidence score
 
 **action:**
 Apply these changes to `scripts/evaluate.py`:
@@ -142,7 +151,7 @@ import random
     )
     ax.set_xlabel("Predicted Label")
     ax.set_ylabel("True Label")
-    ax.set_title("Confusion Matrix — Radar Weather Classification")
+    ax.set_title("Confusion Matrix — Cloud Weather Classification")
     plt.tight_layout()
     fig.savefig("results/confusion_matrix.png", dpi=150)
     plt.close(fig)
@@ -150,7 +159,7 @@ import random
 
     # ---- Per D-10 to D-13 and D-30 to D-34: Sample Predictions (3x3 grid) ----
     fig, axes = plt.subplots(3, 3, figsize=(9, 9))
-    fig.suptitle("Sample Predictions — Radar Weather Classification", fontsize=14)
+    fig.suptitle("Sample Predictions — Cloud Weather Classification", fontsize=14)
 
     num_samples_per_class = 3
     for class_idx, class_name in enumerate(model.classes):
@@ -165,12 +174,10 @@ import random
         for j, idx in enumerate(selected):
             img_path, true_label = test_dataset.samples[idx]
 
-            # Load raw image for display (before transforms) — single channel
+            # Load raw image for display (before transforms) — RGB cloud photos
             raw_img = np.array(Image.open(img_path))
-            if len(raw_img.shape) == 3:
-                raw_img = raw_img[:, :, 0]  # take first channel if RGB
 
-            # Preprocess for model inference
+            # Preprocess for model inference (convert to float, normalize)
             img_tensor = (
                 get_test_transforms(img_size=224)(
                     image=raw_img.astype(np.float32)
@@ -187,10 +194,8 @@ import random
 
             pred_label = model.classes[pred_idx]
 
-            # Per D-34 and Pitfall 3: use nearest-neighbor interpolation and gray colormap
-            axes[j, class_idx].imshow(
-                raw_img, cmap="gray", interpolation="nearest"
-            )
+            # Display RGB cloud image
+            axes[j, class_idx].imshow(raw_img)
             axes[j, class_idx].set_title(
                 f"Pred: {pred_label}\nTrue: {class_name}\nConf: {confidence:.3f}"
             )
@@ -321,7 +326,7 @@ After executing all tasks, the following must be true:
 
 ### Confusion Matrix Heatmap (04-02, EVAL-01, EVAL-02, VIZ-02)
 - `results/confusion_matrix.png` exists and is non-empty after running evaluate.py
-- Heatmap uses `['heavy_rain', 'hail', 'normal']` as axis labels
+- Heatmap uses `['cloudy', 'rain', 'sunrise']` as axis labels
 - Each cell annotated with raw integer count (not percentage)
 - File at 150 DPI
 
@@ -331,9 +336,9 @@ After executing all tasks, the following must be true:
 
 ### Sample Predictions (04-02, VIZ-03)
 - `results/sample_predictions.png` exists and is non-empty after running evaluate.py
-- Grid is 3x3 (3 rows for samples, 3 columns for classes: heavy_rain, hail, normal)
-- Each subplot shows radar image + predicted label + true label + confidence score
-- Radar images displayed with gray colormap and nearest-neighbor interpolation
+- Grid is 3x3 (3 rows for samples, 3 columns for classes: cloudy, rain, sunrise)
+- Each subplot shows cloud image + predicted label + true label + confidence score
+- Cloud images displayed in original RGB color
 
 ### Training Curves (04-03, VIZ-01)
 - `results/training_curves.png` exists after running `python scripts/plot_training_curves.py`

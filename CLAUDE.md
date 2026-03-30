@@ -1,11 +1,11 @@
 <!-- GSD:project-start source:PROJECT.md -->
 ## Project
 
-**CNN-Based Radar Image Analysis for Extreme Weather Detection**
+**Weather Cloud Classification with CNN**
 
-A course project implementing a CNN-based deep learning system to analyze radar images and automatically detect/classify extreme weather events (heavy rain and hail). The system processes meteorological radar echo images using convolutional neural networks for intelligent recognition.
+A course project implementing a CNN-based deep learning system to classify weather cloud types from satellite/aerial images. The system processes cloud imagery using convolutional neural networks for weather pattern recognition.
 
-**Core Value:** The ONE thing this project must deliver: A trained CNN model that can classify radar images into heavy rain, hail, or normal weather categories with reasonable accuracy.
+**Core Value:** The ONE thing this project must deliver: A trained CNN model that can classify cloud images into rainy, cloudy, or sunny weather categories with reasonable accuracy.
 <!-- GSD:project-end -->
 
 <!-- GSD:stack-start source:research/STACK.md -->
@@ -22,10 +22,10 @@ A course project implementing a CNN-based deep learning system to analyze radar 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
 | **NumPy** | 2.4.0 | Numerical operations | Always - fundamental for array operations |
-| **Pillow** | 12.1.1 | Image loading | Always - load radar images for processing |
-| **OpenCV** (opencv-python) | 4.13.0.92 | Image processing | When you need advanced image transformations, geometric operations, color space conversion |
-| **albumentations** | latest | Data augmentation | Recommended over torchvision transforms - faster, more augmentation options, same API for masks/keypoints |
-| **matplotlib** | 3.10.8 | Visualization | Always - training curves, confusion matrices, radar image display |
+| **Pillow** | 12.1.1 | Image loading | Always - load cloud images for processing |
+| **OpenCV** (opencv-python) | 4.13.0.92 | Image processing | When you need advanced image transformations, geometric operations |
+| **albumentations** | latest | Data augmentation | Recommended over torchvision transforms - faster, more augmentation options |
+| **matplotlib** | 3.10.8 | Visualization | Always - training curves, confusion matrices, cloud image display |
 | **seaborn** | 0.13.2 | Statistical visualization | When creating publication-quality plots, heatmaps |
 | **pandas** | 3.0.1 | Data handling | When organizing dataset metadata, logging results |
 | **scikit-learn** | 1.8.0 | ML utilities | Train/test splitting, metrics (precision, recall, F1), confusion matrix |
@@ -36,47 +36,11 @@ A course project implementing a CNN-based deep learning system to analyze radar 
 | **Visual Studio Code** | IDE | Excellent Python support, Jupyter integration, debugging |
 | **tensorboard** | Training visualization | Works with PyTorch via `torch.utils.tensorboard`; track loss/accuracy curves |
 ## Installation
-# Core deep learning
-# Image processing
-# Numerical & data
-# Visualization
-# Development
-## Alternatives Considered
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|------------------------|
-| **PyTorch** | TensorFlow/Keras | If team has prior TensorFlow experience, or need TensorFlow Serving for production deployment |
-| **albumentations** | torchvision.transforms | Albumentations is faster and has more options; torchvision.transforms is sufficient for simple augmentation |
-| **OpenCV** | scikit-image | scikit-image has better integration with NumPy arrays, but OpenCV is more battle-tested for computer vision |
-| **scikit-learn** | TensorFlow Probability | If you need probabilistic predictions or Bayesian inference |
-## What NOT to Use
-| Avoid | Why | Use Instead |
-|-------|-----|-------------|
-| **Keras (standalone)** | TensorFlow-only, less flexible than PyTorch for research | PyTorch or TensorFlow with Keras integration |
-| **Theano** | Deprecated, no longer maintained | PyTorch |
-| **Caffe** | Outdated, limited modern features | PyTorch |
-| **CPU-only PyTorch builds** | Extremely slow for CNN training | CUDA-enabled PyTorch (or MPS on Mac with M-series chips) |
-| **Python 3.9 or earlier** | Some newer libraries require 3.10+ | Python 3.10, 3.11, or 3.12 |
-## Stack Patterns by Variant
-- Install PyTorch with CUDA support: `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126`
-- Training will be 10-50x faster than CPU
-- Install PyTorch with MPS support: `pip install torch torchvision`
-- Use `device = torch.device("mps")` for GPU acceleration
-- Use smaller architectures (ResNet-18, MobileNetV2)
-- Reduce batch size to fit in memory
-- Consider using pretrained models and fine-tuning only last layers
-## Version Compatibility
-| Package | Compatible With | Notes |
-|---------|-----------------|-------|
-| torch 2.11.0 | torchvision 0.26.0, Python 3.10-3.14 | Use matching torchvision version |
-| torchvision 0.26.0 | torch >=2.5.0 | Check PyPI for exact torch version requirement |
-| NumPy 2.4.0 | Most ML libraries | NumPy 2.x has breaking changes from 1.x; some older packages may need 1.x |
-| albumentations | torch, tensorflow, keras | Check albumentations docs for specific version requirements |
-| opencv-python 4.13.0 | Python >=3.6 | headless version (`opencv-python-headless`) for servers |
 ## CNN Architecture Selection
 | Architecture | Pretrained | When to Use |
 |-------------|------------|-------------|
-| **ResNet-50** | Yes | Good baseline; widely used, well-understood |
 | **EfficientNet-B0** | Yes | Better accuracy/compute tradeoff; recommended for smaller datasets |
+| **ResNet-50** | Yes | Good baseline; widely used, well-understood |
 | **MobileNetV2** | Yes | If inference speed matters; less accurate |
 | **ConvNeXt-Tiny** | Yes | Modern architecture; often better than ResNet |
 ## Sources

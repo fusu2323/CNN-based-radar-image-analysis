@@ -1,1 +1,25 @@
 .claude/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Dataset (large — download via: bash setup.sh)
+data/Multi-class Weather Dataset/
+results/
+*.png
+
+# Model checkpoints — keep best_cloud_classifier.pt
+models/__pycache__/
+models/*.pt
+!models/best_cloud_classifier.pt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

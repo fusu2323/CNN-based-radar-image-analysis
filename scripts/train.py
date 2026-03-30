@@ -1,9 +1,8 @@
 """
-train.py: Training loop for RadarClassifier.
+train.py: Training loop for CloudClassifier.
 
-Per D-13: Train for fixed number of epochs with per-epoch validation.
-Per D-14: Validate at end of each epoch -- track train_loss, val_loss per epoch.
-Per D-16: Save full checkpoint: epoch, model_state_dict, optimizer_state_dict, config.
+Trains for fixed number of epochs with per-epoch validation.
+Saves best model by validation macro-F1 score.
 
 Usage:
     python scripts/train.py --data-dir data --epochs 20 --batch-size 32
@@ -27,7 +26,7 @@ from src.data.transforms import get_train_transforms, get_val_transforms
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train RadarClassifier")
+    parser = argparse.ArgumentParser(description="Train CloudClassifier")
     parser.add_argument("--data-dir", type=str, default="data", help="Root data directory")
     parser.add_argument("--epochs", type=int, default=20, help="Number of training epochs")
     parser.add_argument("--batch-size", type=int, default=32, help="Batch size")
@@ -65,15 +64,15 @@ def main():
         {"params": model.head.parameters(), "lr": args.lr},  # head: args.lr
     ], weight_decay=args.weight_decay)
 
-    # Per D-04: Compute sqrt inverse frequency class weights
-    # class_counts keyed by label index (0=heavy_rain, 1=hail, 2=normal)
+    # Compute sqrt inverse frequency class weights
+    # class_counts keyed by label index (0=Cloudy, 1=Rain, 2=Shine, 3=Sunrise)
     class_counts = Counter([label for _, label in train_dataset.samples])
     print(f"Class counts: {dict(class_counts)}")
 
-    # Per D-04: weight_i = 1 / sqrt(n_i) for each class
-    # Per D-05: Must follow model.classes order to assign correct weights
+    # weight_i = 1 / sqrt(n_i) for each class
+    # Must follow model.classes order to assign correct weights
     class_weights = []
-    for cls in model.classes:  # ['heavy_rain', 'hail', 'normal'] - explicit order
+    for cls in model.classes:  # ['Cloudy', 'Rain', 'Shine', 'Sunrise']
         count = class_counts[model.class_to_idx[cls]]
         weight = 1.0 / np.sqrt(count)
         class_weights.append(weight)
@@ -88,11 +87,10 @@ def main():
     # Monitors val_f1 (not loss), mode='max' (higher is better)
     scheduler = ReduceLROnPlateau(
         optimizer,
-        mode='max',           # D-02: maximize val_f1
-        factor=0.5,            # D-03: halve LR on plateau
-        patience=3,            # D-03: wait 3 epochs before reducing
-        min_lr=1e-6,           # D-03: minimum learning rate
-        verbose=True
+        mode='max',           # maximize val_f1
+        factor=0.5,            # halve LR on plateau
+        patience=3,            # wait 3 epochs before reducing
+        min_lr=1e-6,           # minimum learning rate
     )
 
     best_f1 = 0.0

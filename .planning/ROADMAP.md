@@ -42,7 +42,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: CNN backbone with pretrained weights (MODEL-01, MODEL-03)
+- [x] 02-01: CNN backbone with pretrained weights (MODEL-01, MODEL-03)
 - [ ] 02-02: 3-class classification head (MODEL-02)
 
 ### Phase 3: Training Infrastructure
@@ -87,6 +87,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Data Pipeline | 3/3 | Complete   | 2026-03-30 |
-| 2. Model Architecture | 0/2 | Not started | - |
+| 2. Model Architecture | 1/2 | In Progress|  |
 | 3. Training Infrastructure | 0/3 | Not started | - |
 | 4. Evaluation | 0/3 | Not started | - |
